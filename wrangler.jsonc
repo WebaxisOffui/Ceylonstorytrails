@@ -1,0 +1,24 @@
+{
+ "name": "ceylon-story-trails",
+ "main":"src/worker.js",
+ "compatibility_date":"2026-01-15",
+ "workers_dev":false,
+ "assets":{"directory":"dist","binding":"ASSETS","run_worker_first":true},
+ "env":{
+   "staging":{
+     "name":"ceylon-story-trails-staging",
+     "workers_dev":true,
+     "preview_urls":false,
+     "vars":{"STAGE":"staging"},
+     "d1_databases":[{"binding":"DB","database_name":"ceylon-story-trails-staging","database_id":"de01ae83-a863-49ab-a6af-555cb7d92607"}],
+     "r2_buckets":[{"binding":"MEDIA","bucket_name":"ceylon-story-trails-staging"}]
+   },
+   "production":{
+     "name":"ceylon-story-trails",
+     "workers_dev":false,
+     "vars":{"STAGE":"production"},
+     "d1_databases":[{"binding":"DB","database_name":"ceylon-story-trails","database_id":"REPLACE_AFTER_LAUNCH_APPROVAL"}],
+     "r2_buckets":[{"binding":"MEDIA","bucket_name":"ceylon-story-trails"}]
+   }
+ }
+}

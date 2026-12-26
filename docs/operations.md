@@ -1,0 +1,45 @@
+# Ceylon Story Trails · Operations
+
+The public repository holds the worker, the original map code, terrain generator, fonts, tests and deployment configuration. Photos live in a private R2 bucket served individually through the staging Worker. The raw folder, enquiries, all secrets and customer data stay outside Git.
+
+## Local development
+
+With Node 24 or later, run `npm install`, `node scripts/get-media.mjs`, `npm test`, `npm run build`, then `npm run dev`. Open http://127.0.0.1:4371. The development server uses an in-memory SQLite test store. For a complete Worker simulation use Wrangler with local D1 migrations and media bindings. Use `node scripts/terrain.mjs` to regenerate the relief assets from the included coastline and publicly hosted Mapzen tiles.
+
+## Owner
+
+Open /admin on the staging URL. Enter the owner key from the private local .dev.vars file inside the redesign project. Never paste a key into issues, GitHub, analytics, links or screenshots. Use the Cloudflare dashboard Worker secret ADMIN_TOKEN to rotate it. The owner session is held only in memory. Reloading signs out. Add Cloudflare Access and named accounts before granting team access.
+
+Search enquiries by name or reference, select a status or export the filtered list. Keep exports private. The inbox is the contact channel until notifications are configured. New enquiries are requests only.
+
+The content editor uses JSON. Preserve field names, stop coordinates, IDs and cross-references. Stop and tour photos use the gallery file ID without an extension. Upload photos under gallery, reorder them, save a draft before switching section, then publish all pending sections together. Removing an image from the gallery does not delete it from R2. SEO overrides map a canonical path to title and description. To revert, restore the prior content in the editor or restore from a D1 backup. Avoid editing in multiple tabs.
+
+## Staging and migration
+
+The first preview serves scripts and styles from the dist/ prefix in R2. Wrangler deployments use the static ASSETS binding for assets built into dist and the MEDIA R2 binding for photos. Use the WebAxis staging account with narrowly scoped tokens. Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN as GitHub Actions secrets. Run the staging workflow manually after enabling the workflow on the default branch, or use npm run deploy:staging. Use the initial migration on an empty database only. Existing staging schema is provisioned and migration SQL is idempotent. Keep secrets in Worker settings. Set TURNSTILE_SITE and TURNSTILE_SECRET together after creating a widget for the preview hostname. An optional NOTIFY_URL can point to a private HTTPS notification service receiving only the reference. No marketing analytics run by default.
+
+Before any production change obtain approval. Export the old hosting configuration, sitemap, DNS records, analytics and search verification tags. Confirm photo permissions, review sources, rates, policies and guest-contact procedures. Create separate production D1, R2, owner credentials and security settings. Fill the production database ID, apply migrations, copy approved assets, export D1 before each change with Wrangler d1 export, and keep backups private. Verify every legacy path and the original public tariff PDF. Add the production hostname route only when approved. Verify canonical domain, indexing headers, form delivery, a real phone and Search Console after cutover. Roll back by restoring previous domain routing and Worker version, then restore a matching D1 snapshot with Time Travel if needed. Keep old hosting during review.
+
+## Content and search inventory
+
+The seven sitemap URLs checked on 26 December 2026 retain their original paths. The robots file pointed to /sitemap.xml. No analytics or Search Console property was verified. The design reference was used for visual research only.
+
+| URL | Search intent and source |
+| --- | --- |
+| / | Private Sri Lanka tours and hosted trips |
+| /private-sri-lanka-journeys | Custom itineraries and journey catalogue |
+| /sri-lanka-travel-experiences | Heritage, hill country, culture, safari and beaches |
+| /about-ceylon-story-trails | Host and Dubai tourism background |
+| /why-choose-us | Private chauffeur, vehicle and published rate sheet |
+| /contact-us | Host contact and enquiry form link |
+| /traveller-reviews-and-experiences | Testimonials retained from previous site, pending independent verification |
+| /destinations/* | Six location-specific tour and transfer questions |
+| /tours/* | Individual private route options and safari rates |
+| /travel-guide/* | Colombo to Sigiriya, hill country rail, Galle Fort |
+| /faq | Duration, private drivers, costs and reservations |
+
+Route stops and activity ideas are suggestions. Do not treat them as confirmed daily itineraries. The homepage six-stop route is an example for a tailor-made enquiry. No fabricated package prices, advanced payments or guaranteed sightings. No translated pages, rankings or review stars claimed.
+
+## Checks
+
+Local unit and integration checks cover page rendering, route links, duplicate titles, JSON-LD parsing, 404s, redirects, draft isolation, publication conflicts, input rejection, owner authentication and SQLite storage. Staging layout was checked in Chromium at 320, 375, 390, 428, 430, 768, 1024, 1280, 1440, 1920 and 2560 pixels. No horizontal overflow or overlapping stop labels in the initial view. The six markers loaded destination images and linked journeys. Reduced motion bypassed WebGL. Physical iPhone, Android and independent accessibility audits remain launch checks.
