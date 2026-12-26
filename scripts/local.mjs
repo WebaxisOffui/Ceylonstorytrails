@@ -5,6 +5,7 @@ import {defaults} from '../src/content.js'
 const types={js:'application/javascript',css:'text/css',webp:'image/webp',png:'image/png',woff2:'font/woff2'}
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url,'http://localhost'),p=url.pathname
+ if(p==="/media/guests.webp"){res.writeHead(410);res.end();return}
  if(p.startsWith('/api/')||p==='/admin'){
    const {local}=await import('./mock.mjs')
    const response=await local(req)

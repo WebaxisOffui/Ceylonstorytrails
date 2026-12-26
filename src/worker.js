@@ -1,3 +1,4 @@
+import {discoveries} from './discovery.js'
 import {render,pages,origin,aliases,escape} from './site.js'
 import {defaults} from './content.js'
 const types={js:'application/javascript;charset=utf-8',css:'text/css',png:'image/png',webp:'image/webp',woff2:'font/woff2',jpg:'image/jpeg',mp4:'video/mp4'}
@@ -12,7 +13,7 @@ export function valid(data){
  const person=(v,min)=>Number.isInteger(v)&&v>=min&&v<=80
  return data&&text(data.name,2,100)&&text(data.country,2,80)&&text(data.email,5,180)&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)&&text(data.phone,7,32)&&/^[+()\d .-]{7,32}$/.test(data.phone)&&data.phone.replace(/\D/g,'').length>=7&&person(data.adults,1)&&person(data.children,0)&&
  (data.flexible===true||(date(data.arrival)&&date(data.departure)&&data.arrival>=new Date().toISOString().slice(0,10)&&data.departure>=data.arrival))&&
- ['interests','destinations'].every(k=>Array.isArray(data[k])&&data[k].length<=12&&data[k].every(t=>text(t,1,90)))&&
+ ['interests','destinations'].every(k=>Array.isArray(data[k])&&data[k].length<=(k==='destinations'?14:6)&&data[k].every(t=>text(t,1,90)))&&
  ['tour','stay','budget','currency','requests'].every(k=>text(data[k],0,k==='requests'?2000:150))&&(!data.budget||/^[0-9]{1,10}$/.test(data.budget))
 }
 export function validateSite(c){
@@ -93,6 +94,7 @@ async function handle(req,env,stage){
  if(!['GET','HEAD'].includes(req.method))return fail('Method not allowed',405)
  if(p==='/admin')return html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owner · Ceylon Story Trails</title><link rel="stylesheet" href="/style.css"><main id="admin" class="console"></main><script type="module" src="/admin.js"></script></html>')
  if(p==='/robots.txt')return new Response(stage?'User-agent: *\nDisallow: /':'User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: '+origin+'/sitemap.xml')
+ if(p==='/media/guests.webp')return new Response('Photo removed',{status:410})
  const ext=p.split('.').pop()
  if(Object.hasOwn(types,ext)&&/^\/(media\/)?[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(p)){
    if(env.ASSETS&&!p.startsWith('/media/'))return env.ASSETS.fetch(req)
@@ -109,7 +111,7 @@ async function handle(req,env,stage){
    if(row?.published)c=clean(JSON.parse(row.published))
  }
  const paths=pages(c)
- if(p==='/sitemap.xml')return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'+paths.map(path=>{const img=[...c.stops,...c.tours,...c.guides].find(s=>path.endsWith('/'+s.id))?.image||(path==='/'?'sigiriya-dawn':null);return '<url><loc>'+origin+path+'</loc>'+(img?'<image:image><image:loc>'+origin+'/media/'+img+'.webp</image:loc></image:image>':'')+'</url>'}).join('')+'</urlset>',{headers:{'Content-Type':'application/xml'}})
+ if(p==='/sitemap.xml')return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'+paths.map(path=>{const img=[...c.stops,...discoveries,...c.tours,...c.guides].find(s=>path.endsWith('/'+s.id))?.image||(path==='/'?'sigiriya-dawn':null);return '<url><loc>'+origin+path+'</loc>'+(img?'<image:image><image:loc>'+origin+'/media/'+img+'.webp</image:loc></image:image>':'')+'</url>'}).join('')+'</urlset>',{headers:{'Content-Type':'application/xml'}})
  return html(render(p,c,stage,env.TURNSTILE_SITE||''),paths.includes(p)?200:404)
 }
 export default {async fetch(req,env){
@@ -124,4 +126,3 @@ export default {async fetch(req,env){
  if(stage||new URL(req.url).pathname.startsWith('/admin'))headers.set('X-Robots-Tag','noindex, nofollow')
  return new Response(req.method==='HEAD'?null:r.body,{headers,status:r.status})
 }}
-

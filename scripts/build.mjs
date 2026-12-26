@@ -6,3 +6,5 @@ fs.mkdirSync('dist')
 for(let f of ['style.css','display.woff2','sans.woff2','elevation.png','relief.webp'])fs.copyFileSync('public/'+f,'dist/'+f)
 await build({entryPoints:['client','planner','admin'].filter(f=>fs.existsSync('src/'+f+(f==='client'?'.js':'.jsx'))).map(f=>'src/'+f+(f==='client'?'.js':'.jsx')),outdir:'dist',bundle:true,format:'esm',splitting:true,minify:true,target:'es2021',jsx:'automatic',legalComments:'eof',define:{'process.env.NODE_ENV':'"production"'}})
 if(fs.existsSync('src/worker.js'))await build({entryPoints:['src/worker.js'],bundle:true,format:'esm',outfile:'server/worker.mjs',minify:true,platform:'browser',target:'es2022'})
+
+fs.appendFileSync('dist/style.css',fs.readFileSync('src/heritage.css'))

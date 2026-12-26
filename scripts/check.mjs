@@ -43,8 +43,21 @@ test('Planner and owner workflow',async()=>{
    const params={model,revision,action}
    assert.equal((await fetchPage('/api/content',params,true)).status,200)
    assert.equal((await fetchPage('/api/content',params,true)).status,409)
-   assert.equal((await (await fetchPage('/')).text()).includes('<h1>Changed'),!!revision)
+   assert.equal((await (await fetchPage('/')).text()).includes('<h1><span>Changed'),!!revision)
  }
  model.home.title='<script>'
  assert.equal(validateSite(model),false)
+})
+test('Gallery, portrait, map and discovery links', async()=>{
+ const home=render('/')
+ assert.match(home,/>Home<\/a>/)
+ assert.match(home,/>Gallery<\/a>/)
+ assert.equal((home.match(/data-point=/g)||[]).length,6)
+ assert.equal((render('/gallery').match(/data-group=/g)||[]).length,28)
+ assert.ok(render('/about-ceylon-story-trails').includes('/media/asantha.webp'))
+ assert.equal((await fetchPage('/media/guests.webp')).status,410)
+ const destinations=pages(defaults).filter(x=>x.startsWith('/destinations/'))
+ assert.equal(destinations.length,14)
+ for(const p of pages(defaults))assert.ok(!render(p).includes('/media/guests.webp'))
+ for(const p of destinations)assert.ok(render(p).includes('?place='+p.split('/').pop()))
 })

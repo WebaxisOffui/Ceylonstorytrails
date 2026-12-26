@@ -43,3 +43,11 @@ Route stops and activity ideas are suggestions. Do not treat them as confirmed d
 ## Checks
 
 Local unit and integration checks cover page rendering, route links, duplicate titles, JSON-LD parsing, 404s, redirects, draft isolation, publication conflicts, input rejection, owner authentication and SQLite storage. Staging layout was checked in Chromium at 320, 375, 390, 428, 430, 768, 1024, 1280, 1440, 1920 and 2560 pixels. No horizontal overflow or overlapping stop labels in the initial view. The six markers loaded destination images and linked journeys. Reduced motion bypassed WebGL. Physical iPhone, Android and independent accessibility audits remain launch checks.
+
+## Heritage galleries and destinations
+
+The island is a six-stop journey. Additional detours live in `src/discovery.js` and appear in the directory, sitemap and planner. Their slugs are stable. Use a link such as `/plan-your-trip?place=yapahuwa` to carry a stop into the draft. Each route still needs confirmation from the operator.
+
+Keep client originals outside Git. Run `node scripts/get-media.mjs` to restore the approved WebP copies and generate the smaller versions. If the local sources change, run `node scripts/thumbnails.mjs` again and upload both sizes to the staging media prefix. Keep generated dimensions in source control for layouts. The old group photograph is retired from both the Worker and the local server.
+
+Before deploying the Worker, upload every JS and CSS file in the current build, including the split React and Three.js modules. Keep the previous chunks available for existing visitors. Confirm that the planner renders options, the island is interactive and the gallery loads its full-size images.
