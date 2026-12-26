@@ -51,3 +51,11 @@ The island is a six-stop journey. Additional detours live in `src/discovery.js` 
 Keep client originals outside Git. Run `node scripts/get-media.mjs` to restore the approved WebP copies and generate the smaller versions. If the local sources change, run `node scripts/thumbnails.mjs` again and upload both sizes to the staging media prefix. Keep generated dimensions in source control for layouts. The old group photograph is retired from both the Worker and the local server.
 
 Before deploying the Worker, upload every JS and CSS file in the current build, including the split React and Three.js modules. Keep the previous chunks available for existing visitors. Confirm that the planner renders options, the island is interactive and the gallery loads its full-size images.
+
+## Planner directory and photographic choices
+
+The destination picker is available at /plan-your-trip?step=places. The six-stop island itinerary and full editorial destination pages remain separate. The directory in src/places.js groups suggestions by province, district and category. Names after a tilde are alternate search terms. Travellers can also request an unlisted stop. Treat every stop as a preference and confirm local access when preparing a route.
+
+The editorial reference sites for this collection include [Sri Lanka Tourism](https://www.srilanka.travel/), [Northern Province Tourism](https://tourismnorth.lk/), [Wayamba Tourism](https://www.wayambatourism.lk/), [Sabaragamuwa Tourism](https://tourism.sg.gov.lk/) and [The Pekoe Trail](https://portal.thepekoetrail.org/).
+
+The directory and stay cards use WebP copies in R2 named pick-<key>.webp. src/planner-media.js lists their Pexels source IDs and the public credits link to each original. The accommodation photographs illustrate broad styles. They do not indicate a relationship with a property, pricing or room availability. Use scripts/get-media.mjs to restore these files locally. After a rebuild, sync the new shared chunk before updating the planner entry point.

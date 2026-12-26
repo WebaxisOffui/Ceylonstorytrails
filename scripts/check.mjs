@@ -61,3 +61,23 @@ test('Gallery, portrait, map and discovery links', async()=>{
  for(const p of pages(defaults))assert.ok(!render(p).includes('/media/guests.webp'))
  for(const p of destinations)assert.ok(render(p).includes('?place='+p.split('/').pop()))
 })
+
+import {places,regions,findPlaces,slug} from '../src/places.js'
+import {plannerPhotos,stays} from '../src/planner-media.js'
+import {valid} from '../src/worker.js'
+test('Planner coverage, aliases, stay photos and longer itineraries',()=>{
+ assert.equal(regions.length,9)
+ assert.equal(new Set(places.map(p=>p.district)).size,25)
+ assert.equal(new Set(places.map(p=>p.name)).size,places.length)
+ assert.ok(places.length>750)
+ for(const p of places)assert.ok(p.name&&p.kind&&p.district&&p.province&&p.name.length<=90)
+ for(const [query,name] of [['Passikudah','Pasikuda'],['Yalpanam','Jaffna'],['Hiriwaduna','Hiriwadunna'],['Lion Rock','Sigiriya'],['Kithulgala','Kitulgala']])assert.ok(findPlaces(places,query,'','').some(x=>x.name===name),query)
+ assert.ok(findPlaces(places,'','Northern','Village').every(p=>p.province==='Northern'&&p.kind==='Village'))
+ assert.equal(new Set(stays.map(([,id])=>plannerPhotos[id])).size,5)
+ for(const key of Object.keys(plannerPhotos))assert.ok(key.startsWith('stay-')||places.some(p=>slug(p.name)===key),key)
+ const data={name:'Test Person',country:'Sri Lanka',email:'test@example.org',phone:'+94000000000',adults:1,children:0,interests:[],destinations:places.map(p=>p.name),tour:'',stay:stays[2][0],currency:'USD',budget:'',requests:'',flexible:true}
+ assert.ok(valid(data))
+ assert.ok(!valid({...data,destinations:['x'.repeat(91)]}))
+ assert.ok(!valid({...data,interests:Array(7).fill('a')}))
+ assert.ok(!valid({...data,destinations:Array(901).fill('a')}))
+})

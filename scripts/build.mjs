@@ -8,3 +8,5 @@ await build({entryPoints:['client','planner','admin'].filter(f=>fs.existsSync('s
 if(fs.existsSync('src/worker.js'))await build({entryPoints:['src/worker.js'],bundle:true,format:'esm',outfile:'server/worker.mjs',minify:true,platform:'browser',target:'es2022'})
 
 fs.appendFileSync('dist/style.css',fs.readFileSync('src/heritage.css'))
+
+fs.appendFileSync('dist/style.css',fs.readFileSync('src/journey.css'))

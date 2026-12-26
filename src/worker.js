@@ -13,7 +13,7 @@ export function valid(data){
  const person=(v,min)=>Number.isInteger(v)&&v>=min&&v<=80
  return data&&text(data.name,2,100)&&text(data.country,2,80)&&text(data.email,5,180)&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)&&text(data.phone,7,32)&&/^[+()\d .-]{7,32}$/.test(data.phone)&&data.phone.replace(/\D/g,'').length>=7&&person(data.adults,1)&&person(data.children,0)&&
  (data.flexible===true||(date(data.arrival)&&date(data.departure)&&data.arrival>=new Date().toISOString().slice(0,10)&&data.departure>=data.arrival))&&
- ['interests','destinations'].every(k=>Array.isArray(data[k])&&data[k].length<=(k==='destinations'?14:6)&&data[k].every(t=>text(t,1,90)))&&
+ ['interests','destinations'].every(k=>Array.isArray(data[k])&&data[k].length<=(k==='destinations'?900:6)&&data[k].every(t=>text(t,1,90)))&&
  ['tour','stay','budget','currency','requests'].every(k=>text(data[k],0,k==='requests'?2000:150))&&(!data.budget||/^[0-9]{1,10}$/.test(data.budget))
 }
 export function validateSite(c){
@@ -43,7 +43,7 @@ async function api(req,env,path,url){
  const size=Number(req.headers.get('content-length'))
  if(path==='/api/enquiry'){
    if(!post||!req.headers.get('content-type')?.startsWith('application/json'))return fail('Expected JSON',405)
-   if(!size||size>16000)return fail('Please shorten your message.')
+   if(!size||size>64000)return fail('Please shorten your message.')
    if(!await limit(req,db,'enquiry',8))return fail('Please try again in ten minutes.',429)
    const {data,website,token}=await req.json()
    if(website||!valid(data))return fail('Please check the dates and contact details.')
