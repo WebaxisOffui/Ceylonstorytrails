@@ -90,6 +90,9 @@ async function api(req,env,path,url){
 }
 async function handle(req,env,stage){
  const url=new URL(req.url),p=url.pathname
+ if(env.STAGE==='production'&&(url.hostname==='www.ceylonstorytrails.com'||(url.hostname==='ceylonstorytrails.com'&&url.protocol!=='https:'))){
+   return Response.redirect(origin+url.pathname+url.search,308)
+ }
  if(p.startsWith('/api/'))return api(req,env,p,url)
  if(!['GET','HEAD'].includes(req.method))return fail('Method not allowed',405)
  if(p==='/admin')return html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owner · Ceylon Story Trails</title><link rel="stylesheet" href="/style.css"><main id="admin" class="console"></main><script type="module" src="/admin.js"></script></html>')
@@ -112,7 +115,7 @@ async function handle(req,env,stage){
  }
  const paths=pages(c)
  if(p==='/sitemap.xml')return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'+paths.map(path=>{const img=[...c.stops,...discoveries,...c.tours,...c.guides].find(s=>path.endsWith('/'+s.id))?.image||(path==='/'?'sigiriya-dawn':null);return '<url><loc>'+origin+path+'</loc>'+(img?'<image:image><image:loc>'+origin+'/media/'+img+'.webp</image:loc></image:image>':'')+'</url>'}).join('')+'</urlset>',{headers:{'Content-Type':'application/xml'}})
- return html(render(p,c,stage,env.TURNSTILE_SITE||''),paths.includes(p)?200:404)
+ return html(render(p,c,stage,env.TURNSTILE_SITE||'',env.PUBLIC_EMAIL_READY==='true'),paths.includes(p)?200:404)
 }
 export default {async fetch(req,env){
  const stage=env.STAGE!=='production'||new URL(req.url).origin!==origin

@@ -81,3 +81,24 @@ test('Planner coverage, aliases, stay photos and longer itineraries',()=>{
  assert.ok(!valid({...data,interests:Array(7).fill('a')}))
  assert.ok(!valid({...data,destinations:Array(901).fill('a')}))
 })
+
+test('Production redirect, indexing, local rates and unverified email',async()=>{
+ const prod={STAGE:'production'}
+ const root='https://ceylonstorytrails.com'
+ const send=(url,env=prod)=>worker.fetch(new Request(url),env)
+ for(const host of ['http://ceylonstorytrails.com','https://www.ceylonstorytrails.com']){
+  const redirected=await send(host+'/plan-your-trip?place=ella')
+  assert.equal(redirected.status,308)
+  assert.equal(redirected.headers.get('location'),root+'/plan-your-trip?place=ella')
+ }
+ const live=await send(root+'/')
+ assert.equal(live.headers.get('x-robots-tag'),null)
+ assert.doesNotMatch(await live.text(),/noindex|mailto:|info@ceylonstorytrails.com/)
+ assert.match(await (await send(root+'/robots.txt')).text(),/Sitemap:/)
+ assert.match(await (await send(root+'/contact-us',{...prod,PUBLIC_EMAIL_READY:'true'})).text(),/mailto:/)
+ const tariffs=await (await send(root+'/private-sri-lanka-journeys')).text()
+ assert.match(tariffs,/id="airport-rates"/)
+ for(const s of defaults.stops)assert.ok(tariffs.includes('USD '+s.price+' · LKR '+s.lkr.toLocaleString('en')))
+ for(const p of pages(defaults))assert.doesNotMatch(render(p),/zyrosite|hostinger|mailto:/i)
+ assert.ok((await send('https://preview.example.org/')).headers.get('x-robots-tag').includes('noindex'))
+})

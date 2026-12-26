@@ -1,6 +1,6 @@
 # Ceylon Story Trails · Operations
 
-The public repository holds the worker, the original map code, terrain generator, fonts, tests and deployment configuration. Photos live in a private R2 bucket served individually through the staging Worker. The raw folder, enquiries, all secrets and customer data stay outside Git.
+The public repository holds the worker, the original map code, terrain generator, fonts, tests and deployment configuration. Staging and production each use a separate private R2 bucket, D1 database and Worker. Each Worker serves individual photos from its own bucket. The raw folder, enquiries, all secrets and customer data stay outside Git.
 
 ## Local development
 
@@ -8,7 +8,7 @@ With Node 24 or later, run `npm install`, `node scripts/get-media.mjs`, `npm tes
 
 ## Owner
 
-Open /admin on the staging URL. Enter the owner key from the private local .dev.vars file inside the redesign project. Never paste a key into issues, GitHub, analytics, links or screenshots. Use the Cloudflare dashboard Worker secret ADMIN_TOKEN to rotate it. The owner session is held only in memory. Reloading signs out. Add Cloudflare Access and named accounts before granting team access.
+Open /admin on the appropriate domain. Use the private local .dev.vars file for staging or .dev.vars.production for production. Never paste a key into issues, GitHub, analytics, links or screenshots. Use the Cloudflare dashboard Worker secret ADMIN_TOKEN to rotate it. The owner session is held only in memory. Reloading signs out. Add Cloudflare Access and named accounts before granting team access.
 
 Search enquiries by name or reference, select a status or export the filtered list. Keep exports private. The inbox is the contact channel until notifications are configured. New enquiries are requests only.
 
@@ -18,7 +18,9 @@ The content editor uses JSON. Preserve field names, stop coordinates, IDs and cr
 
 The first preview serves scripts and styles from the dist/ prefix in R2. Wrangler deployments use the static ASSETS binding for assets built into dist and the MEDIA R2 binding for photos. Use the WebAxis staging account with narrowly scoped tokens. Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN as GitHub Actions secrets. Run the staging workflow manually after enabling the workflow on the default branch, or use npm run deploy:staging. Use the initial migration on an empty database only. Existing staging schema is provisioned and migration SQL is idempotent. Keep secrets in Worker settings. Set TURNSTILE_SITE and TURNSTILE_SECRET together after creating a widget for the preview hostname. An optional NOTIFY_URL can point to a private HTTPS notification service receiving only the reference. No marketing analytics run by default.
 
-Before any production change obtain approval. Export the old hosting configuration, sitemap, DNS records, analytics and search verification tags. Confirm photo permissions, review sources, rates, policies and guest-contact procedures. Create separate production D1, R2, owner credentials and security settings. Fill the production database ID, apply migrations, copy approved assets, export D1 before each change with Wrangler d1 export, and keep backups private. Verify every legacy path and the original public tariff PDF. Add the production hostname route only when approved. Verify canonical domain, indexing headers, form delivery, a real phone and Search Console after cutover. Roll back by restoring previous domain routing and Worker version, then restore a matching D1 snapshot with Time Travel if needed. Keep old hosting during review.
+Back up D1 privately before migrations. Check that the production Worker has the production DB, MEDIA and ADMIN_TOKEN bindings. Verify both the apex and www Worker custom domains, TLS, search verification TXT and all other required DNS records before completing the change of delegation. Check for a DS record with the registrar. An obsolete DS can cause DNS resolution failures. After activation, verify the canonical redirect with a query string, indexing headers, legacy paths, transfer prices at /private-sri-lanka-journeys#airport-rates, form delivery and Search Console. Roll back a bad release using a previous Worker version and its matching assets. Use D1 Time Travel if data restoration is necessary.
+
+Keep PUBLIC_EMAIL_READY set to "false" until Email Routing is active, the destination is verified and delivery to the info address has been tested. Set the production variable to "true" in the deployment configuration and redeploy when the address is ready. Forwarding handles incoming mail only. Enquiries are stored separately in D1. Keep destination addresses, registrar transfer codes and DNS backups out of the public repository.
 
 ## Content and search inventory
 

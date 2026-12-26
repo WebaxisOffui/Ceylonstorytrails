@@ -16,8 +16,9 @@
    "production":{
      "name":"ceylon-story-trails",
      "workers_dev":false,
-     "vars":{"STAGE":"production"},
-     "d1_databases":[{"binding":"DB","database_name":"ceylon-story-trails","database_id":"REPLACE_AFTER_LAUNCH_APPROVAL"}],
+     "preview_urls":false,
+     "vars":{"STAGE":"production","PUBLIC_EMAIL_READY":"false"},
+     "d1_databases":[{"binding":"DB","database_name":"ceylon-story-trails","database_id":"365aecd7-d938-45ee-a55a-8db87016d824"}],
      "r2_buckets":[{"binding":"MEDIA","bucket_name":"ceylon-story-trails"}]
    }
  }
