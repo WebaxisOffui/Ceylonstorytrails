@@ -12,7 +12,7 @@ Open the complete private owner link to sign in automatically. Save the original
 
 Search enquiries by name or reference, select a status or export the filtered list. Keep exports private. The inbox is the contact channel until notifications are configured. New enquiries are requests only.
 
-The content editor uses JSON. Preserve field names, stop coordinates, IDs and cross-references. Stop and tour photos use the gallery file ID without an extension. Upload photos under gallery, reorder them, save a draft before switching section, then publish all pending sections together. Removing an image from the gallery does not delete it from R2. SEO overrides map a canonical path to title and description. To revert, restore the prior content in the editor or restore from a D1 backup. Avoid editing in multiple tabs.
+Use Enquiries to reply and track status. Photos controls the gallery and first six homepage photos. Website has labelled fields for each section. Edits persist between tabs until you leave the page. Save draft before closing. Publish applies all pending edits together. English and Sinhala change the controls only and each browser remembers its choice. Removing a photo from the gallery leaves its stored file intact.
 
 ## Staging and migration
 
@@ -64,6 +64,6 @@ The directory and stay cards use WebP copies in R2 named pick-<key>.webp. src/pl
 
 ## Owner access and enquiry alerts
 
-Production uses OWNER_LINK_HASH and ALERT_TO. The complete /owner link is a credential. Never put it in Git, logs, emails, screenshots or analytics. Rotate it by generating 32 random bytes encoded as lowercase hex, then storing the lowercase SHA-256 hex digest of the string "Bearer " followed by the token as OWNER_LINK_HASH. Only share the full URL with authorised owners. The client removes the fragment on load and keeps the token in memory. Upload admin.js with matching chunks.
+Production uses OWNER_LINK_HASH and ALERT_TO. The complete /owner link is a credential. Never put it in Git, logs, emails, screenshots or analytics. Rotate it by generating 32 random bytes encoded as lowercase hex, then storing the lowercase SHA-256 hex digest of the string "Bearer " followed by the token as OWNER_LINK_HASH. Only share the full URL with authorised owners. The client removes the fragment on load and keeps the token in memory. Upload admin.js and admin.css with matching chunks, owner-si.woff2 and owner-si-LICENSE.txt.
 
 Apply migration 0002 before enabling the production OWNER_MAIL binding. The database queues references for new submissions. The scheduled handler checks every 15 minutes and sends a single test to the verified destination before releasing queued alerts. New submissions then attempt delivery immediately. A sent status records provider acceptance only. If a row remains in sending or failed, check delivery logs before manually resetting it to pending to avoid duplicates. Inbound forwarding and the public mail link have separate setup and verification steps.

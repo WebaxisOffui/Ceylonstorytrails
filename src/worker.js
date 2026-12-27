@@ -2,7 +2,7 @@ import {notifyOwner,flushAlerts} from './alerts.js'
 import {discoveries} from './discovery.js'
 import {render,pages,origin,aliases,escape} from './site.js'
 import {defaults} from './content.js'
-const types={js:'application/javascript;charset=utf-8',css:'text/css',png:'image/png',webp:'image/webp',woff2:'font/woff2',jpg:'image/jpeg',mp4:'video/mp4'}
+const types={txt:'text/plain;charset=utf-8',js:'application/javascript;charset=utf-8',css:'text/css',png:'image/png',webp:'image/webp',woff2:'font/woff2',jpg:'image/jpeg',mp4:'video/mp4'}
 const html=(body,status=200)=>new Response(body,{status,headers:{'Content-Type':'text/html;charset=UTF-8'}})
 const json=(obj,status=200)=>Response.json(obj,{status,headers:{'Cache-Control':'no-store'}})
 const fail=(error,status=400)=>json({error},status)
@@ -100,13 +100,14 @@ async function handle(req,env,stage){
  if(p.startsWith('/api/'))return api(req,env,p,url)
  if(!['GET','HEAD'].includes(req.method))return fail('Method not allowed',405)
  if(p==='/admin'||p==='/owner'){
-   const page=html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Owner · Ceylon Story Trails</title><link rel="stylesheet" href="/style.css"><main id="admin" class="console"><h2>Owner dashboard</h2><p>Opening your inbox…</p><p>If it does not open, enable JavaScript and reopen your full private link.</p></main><script type="module" src="/admin.js?v=link3"></script></html>')
+   const page=html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Owner · Ceylon Story Trails</title><link rel="stylesheet" href="/admin.css?v=desk4"><main id="admin" class="console"><h2>Owner dashboard</h2><p>Opening your inbox…</p><p>If it does not open, enable JavaScript and reopen your full private link.</p></main><script type="module" src="/admin.js?v=desk4"></script></html>')
    page.headers.set('Cache-Control','private, no-store, no-transform')
    page.headers.set('X-Robots-Tag','noindex, nofollow')
    page.headers.set('Referrer-Policy','no-referrer')
    return page
  }
  if(p==='/robots.txt')return new Response(stage?'User-agent: *\nDisallow: /':'User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: '+origin+'/sitemap.xml')
+ if(p.endsWith('.txt')&&p!=='/owner-si-LICENSE.txt')return fail('Not found',404)
  if(p==='/media/guests.webp')return new Response('Photo removed',{status:410})
  const ext=p.split('.').pop()
  if(Object.hasOwn(types,ext)&&/^\/(media\/)?[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(p)){

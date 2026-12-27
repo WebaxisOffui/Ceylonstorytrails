@@ -167,3 +167,11 @@ test('Production requires the private link for both reading and updating enquiri
  assert.equal((await check(token,{...cfg,OWNER_LINK_HASH:'0'.repeat(64)})).status,401)
  assert.equal((await worker.fetch(new Request('https://ceylonstorytrails.com/api/content',{method:'POST',headers:{Origin:'https://ceylonstorytrails.com'},body:'{}'}),cfg)).status,401)
 })
+
+test('Owner assets are isolated from the public site',async()=>{
+ const page=await (await fetchPage('/owner')).text()
+ assert.match(page,/href="\/admin\.css/)
+ assert.match(page,/src="\/admin\.js/)
+ const home=await (await fetchPage('/')).text()
+ assert.doesNotMatch(home,/admin\.css|admin\.js|owner-si\.woff2/)
+})
