@@ -23,7 +23,7 @@ export function validateSite(c){
    const key=s=>typeof s==='string'&&/^[a-z0-9-]{1,80}$/.test(s)
    const rows=xs=>Array.isArray(xs)&&xs.every(x=>Array.isArray(x)&&x.length===2&&x.every(safe))
    return c.stops.length===6&&c.stops.every((s,i)=>s.id===defaults.stops[i].id&&s.lng===defaults.stops[i].lng&&s.lat===defaults.stops[i].lat&&key(s.image)&&[s.name,s.region,s.text,s.tip].every(safe)&&Number.isFinite(s.price)&&Number.isFinite(s.lkr)&&s.tours.length&&s.tours.every(t=>c.tours.some(x=>x.id===t)))&&
-   c.tours.length>=4&&c.tours.every(s=>key(s.id)&&key(s.image)&&[s.name,s.theme,s.summary].every(safe)&&(!s.rates||safe(s.rates))&&s.route.length>0&&s.route.length===s.notes.length&&s.route.every(safe)&&s.notes.every(safe))&&
+   c.tours.length>=4&&c.tours.every(s=>key(s.id)&&key(s.image)&&[s.name,s.theme,s.summary].every(safe)&&[s.duration,s.nights].every(x=>x===undefined||safe(x))&&(!s.rates||safe(s.rates))&&s.route.length>0&&s.route.length===s.notes.length&&s.route.every(safe)&&s.notes.every(safe))&&
    c.guides.every(g=>key(g.image)&&key(g.id)&&[g.title,g.intro].every(safe)&&rows(g.sections))&&
    rows(c.faq)&&rows(c.reviews)&&c.gallery.every(key)&&c.interests.length===6&&c.interests.every(safe)&&
    [c.home.title,c.home.second,c.home.intro,c.contact.address].every(safe)&&/^\d{9,15}$/.test(c.contact.phone)&&/^[\w.+-]+@[\w.-]+\.[a-z]+$/i.test(c.contact.email)&&Object.values(c.seo).every(t=>safe(t.title)&&safe(t.description))
@@ -100,7 +100,7 @@ async function handle(req,env,stage){
  if(p.startsWith('/api/'))return api(req,env,p,url)
  if(!['GET','HEAD'].includes(req.method))return fail('Method not allowed',405)
  if(p==='/admin'||p==='/owner'){
-   const page=html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Owner · Ceylon Story Trails</title><link rel="stylesheet" href="/admin.css?v=desk4"><main id="admin" class="console"><h2>Owner dashboard</h2><p>Opening your inbox…</p><p>If it does not open, enable JavaScript and reopen your full private link.</p></main><script type="module" src="/admin.js?v=desk4"></script></html>')
+   const page=html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Owner · Ceylon Story Trails</title><link rel="stylesheet" href="/admin.css?v=desk4"><main id="admin" class="console"><h2>Owner dashboard</h2><p>Opening your inbox…</p><p>If it does not open, enable JavaScript and reopen your full private link.</p></main><script type="module" src="/admin.js?v=host1"></script></html>')
    page.headers.set('Cache-Control','private, no-store, no-transform')
    page.headers.set('X-Robots-Tag','noindex, nofollow')
    page.headers.set('Referrer-Policy','no-referrer')

@@ -175,3 +175,23 @@ test('Owner assets are isolated from the public site',async()=>{
  const home=await (await fetchPage('/')).text()
  assert.doesNotMatch(home,/admin\.css|admin\.js|owner-si\.woff2/)
 })
+
+test('The host welcome, guest page and sample itineraries work without placeholder reviews',()=>{
+ const home=render('/')
+ assert.match(home,/Let me show you/)
+ assert.match(home,/id="asantha"/)
+ const page='/traveller-reviews-and-experiences'
+ assert.doesNotMatch(home+render(page),/<blockquote>/)
+ assert.match(render(page),/Read guest reviews on Tripadvisor/)
+ assert.match(render(page),/data-group="Guests"/)
+ const model=structuredClone(defaults)
+ model.reviews.push(['Test review','Test guest'])
+ assert.ok(validateSite(model))
+ assert.match(render(page,model),/Test review/)
+ for(const t of defaults.tours){
+   const html=render('/tours/'+t.id)
+   assert.ok(t.duration&&t.nights&&html.includes(t.duration)&&html.includes(t.nights))
+ }
+ model.tours[1].duration='<script>'
+ assert.equal(validateSite(model),false)
+})
