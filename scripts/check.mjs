@@ -102,3 +102,16 @@ test('Production redirect, indexing, local rates and unverified email',async()=>
  for(const p of pages(defaults))assert.doesNotMatch(render(p),/zyrosite|hostinger|mailto:/i)
  assert.ok((await send('https://preview.example.org/')).headers.get('x-robots-tag').includes('noindex'))
 })
+
+test('WebAxis signature and contact channels',()=>{
+ for(const path of pages(defaults)){
+   const html=render(path)
+   assert.equal(html.match(/class="webaxis-mark"/g)?.length,1)
+   assert.match(html,/href="https:\/\/webaxislk.com\/"[^>]*>\s*Website by <img [^>]+alt="WebAxis"/)
+   assert.equal(html.includes('class="social-links"'),path==='/contact-us')
+ }
+ const contact=render('/contact-us').split('id="social-title"')[1].split('</section>')[0]
+ for(const host of ['wa.me','www.facebook.com','www.instagram.com','www.tripadvisor.com'])assert.ok(contact.includes('https://'+host+'/'))
+ assert.equal(contact.match(/<svg /g).length,4)
+ assert.equal(contact.match(/rel="noopener noreferrer"/g).length,4)
+})

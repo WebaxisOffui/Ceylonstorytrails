@@ -235,3 +235,22 @@ progress::-moz-progress-bar{background:#98703a}
 @media(max-width:374px){header .outline{display:flex;font-size:11px;padding:0 6px}header .outline svg{display:none}header .brand{font-size:24px}header .brand small{letter-spacing:.11em}}
 @media(max-width:340px){.tiles button{font-size:17px;padding:7px}.intro .actions{gap:10px}}
 @media(prefers-reduced-motion:reduce){.intro h1 span,.intro .actions,.question{animation:none!important}}
+
+/* Studio signature and contact channels */
+footer>small{align-items:center;flex-wrap:wrap}
+footer .webaxis-mark{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-size:13px;color:var(--paper)}
+footer .webaxis-mark img{width:142px;height:auto;padding:9px 12px;background:white;border-radius:5px;object-fit:contain}
+footer .webaxis-mark:hover img,footer .webaxis-mark:focus-visible img{outline:2px solid var(--gold);outline-offset:3px}
+.reach-host{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:start}
+.page .reach-host h2{font-size:clamp(32px,3vw,52px);margin:0 0 24px;line-height:1.12}
+.reach-host .contact a{font-size:19px;font-weight:650}
+.reach-host .contact span{color:var(--muted)}
+.social-links>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.social-links a{display:flex;align-items:center;gap:12px;border:1px solid var(--edge);padding:18px 16px;border-radius:5px;font-weight:600;font-size:15px;transition:background .2s,color .2s}
+.social-links a svg{flex:none}
+.social-links a span{margin-left:auto;font-size:18px}
+.social-links a:hover,.social-links a:focus-visible{background:var(--ink);color:var(--paper)}
+.social-links a:hover svg,.social-links a:focus-visible svg{color:var(--gold)}
+@media(max-width:960px){.reach-host{grid-template-columns:1fr;gap:38px}.social-links{padding-top:30px;border-top:1px solid var(--edge)}}
+@media(max-width:600px){footer>small{align-items:flex-start}.social-links>div{gap:9px}.social-links a{padding:14px 10px;gap:8px;font-size:14px}.social-links a span{display:none}.social-links a svg{width:21px}}
+@media(max-width:350px){.social-links>div{grid-template-columns:1fr}}
