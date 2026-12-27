@@ -1,5 +1,11 @@
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
+// Never persist the bearer in browser storage, query parameters or the DOM.
+let token=location.hash.slice(1)
+if(location.hash)history.replaceState(null,'',location.pathname)
+addEventListener('hashchange',()=>location.reload())
+addEventListener('pagehide',()=>{token='';document.getElementById('admin')?.replaceChildren()})
+addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
 const endpoint='/api/'
 async function request(token,path='admin',payload){
  const img=payload instanceof Blob
@@ -13,7 +19,7 @@ function csv(rows){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type:'text/csv'}));a.download='enquiries.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 function Admin(){
- const [token,key]=useState(''),[state,load]=useState(null),[note,tell]=useState(''),[search,query]=useState(''),[tab,show]=useState('home'),[editing,edit]=useState(''),[busy,setBusy]=useState(false)
+ const [state,load]=useState(null),[note,tell]=useState(''),[search,query]=useState(''),[tab,show]=useState('home'),[editing,edit]=useState(''),[busy,setBusy]=useState(false)
  async function run(action,msg=''){
    setBusy(true);tell('')
    try{await action();tell(msg)}catch(e){tell(e.message)}finally{setBusy(false)}
@@ -22,7 +28,9 @@ function Admin(){
    const data=await request(token);load(data);edit(JSON.stringify(data.model[tab],null,2))
  }
  const report=<p role="status">{busy?'Working…':note}</p>
- if(!state)return <form onSubmit={e=>{e.preventDefault();run(refresh)}}><p className="label">Ceylon Story Trails</p><h2>Owner sign in</h2><label>Owner access key<input required autoComplete="current-password" type="password" value={token} onChange={e=>key(e.target.value)}/></label><button disabled={busy} className="btn">Sign in</button>{report}</form>
+ useEffect(()=>{if(/^[a-f0-9]{64}$/.test(token))run(refresh);else tell('Open the full private link shared with you to view trip enquiries.')},[])
+ if(!state)return <section><p className="label">Ceylon Story Trails</p><h2>Owner dashboard</h2>{report}
+ {note&&token&&<button className="secondary" onClick={()=>run(refresh)}>Try again</button>}</section>
  const rows=state.entries.filter(r=>(r.ref+r.status+r.data).toLowerCase().includes(search.toLowerCase()))
  function select(k){if(editing!==JSON.stringify(state.model[tab],null,2)&&!confirm('Discard your unsaved changes?'))return;show(k);edit(JSON.stringify(state.model[k],null,2))}
  const save=action=>run(async()=>{
@@ -47,7 +55,7 @@ function Admin(){
    if(to<0||to>=list.length||from<0||from>=list.length)return
    list.splice(to,0,...list.splice(from,1));edit(JSON.stringify(list,null,2))
  }
- return <><button onClick={()=>location.reload()} className="secondary">Sign out</button><h2>Trip enquiries</h2>
+ return <><button onClick={()=>{token='';location.replace('/')}} className="secondary">Sign out</button><h2>Trip enquiries</h2>
  <p role="status">{state.entries.length===0?"No enquiries yet. New requests from the trip planner will appear here.":rows.length===0?"No matching enquiries.":rows.length+" matching enquiries"}</p>
  <button className="secondary" disabled={busy} onClick={()=>run(async()=>{const data=await request(token);load(prev=>({...prev,entries:data.entries}))})}>Refresh inbox</button>
  <input type="search" placeholder="Filter by name, reference or status" aria-label="Search enquiries" onChange={e=>query(e.target.value)}/>

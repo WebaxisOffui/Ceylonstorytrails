@@ -58,7 +58,9 @@ async function api(req,env,path,url){
    if(env.NOTIFY_URL){try{await fetch(env.NOTIFY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref})})}catch{}}
    return json({ref},201)
  }
- if(!env.ADMIN_TOKEN||!req.headers.get('authorization')||await digest(req.headers.get('authorization'))!==await digest('Bearer '+env.ADMIN_TOKEN)){
+ const auth=req.headers.get('authorization')||''
+ const expected=env.OWNER_LINK_HASH||(env.STAGE!=='production'&&env.ADMIN_TOKEN?await digest('Bearer '+env.ADMIN_TOKEN):null)
+ if(!expected||!auth||await digest(auth)!==expected){
    if(!await limit(req,db,'admin',12))return fail('Try again later',429)
    return fail('Owner access required',401)
  }
@@ -97,9 +99,9 @@ async function handle(req,env,stage){
  }
  if(p.startsWith('/api/'))return api(req,env,p,url)
  if(!['GET','HEAD'].includes(req.method))return fail('Method not allowed',405)
- if(p==='/admin'||(env.OWNER_SLUG&&p==='/owner/'+env.OWNER_SLUG)){
-   const page=html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Owner · Ceylon Story Trails</title><link rel="stylesheet" href="/style.css"><main id="admin" class="console"><h2>Owner sign in</h2><p>Loading the secure sign-in form…</p><p>If the form does not appear, enable JavaScript and <a href="" style="text-decoration:underline">reload this page</a>.</p></main><script type="module" src="/admin.js?v=owner2"></script></html>')
-   page.headers.set('Cache-Control','private, no-store')
+ if(p==='/admin'||p==='/owner'){
+   const page=html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Owner · Ceylon Story Trails</title><link rel="stylesheet" href="/style.css"><main id="admin" class="console"><h2>Owner dashboard</h2><p>Opening your inbox…</p><p>If it does not open, enable JavaScript and reopen your full private link.</p></main><script type="module" src="/admin.js?v=link3"></script></html>')
+   page.headers.set('Cache-Control','private, no-store, no-transform')
    page.headers.set('X-Robots-Tag','noindex, nofollow')
    page.headers.set('Referrer-Policy','no-referrer')
    return page
@@ -131,6 +133,7 @@ export default {async scheduled(event,env){await flushAlerts(env)},async fetch(r
  try{r=await handle(req,env,stage)}catch(e){r=e instanceof SyntaxError?fail('Invalid input'):fail('Service unavailable. Please try again.',503)}
  const headers=new Headers(r.headers)
  headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'")
+ if(['/admin','/owner'].includes(new URL(req.url).pathname))headers.set('Content-Security-Policy',"default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
  headers.set('X-Content-Type-Options','nosniff')
  if(!headers.has('Referrer-Policy'))headers.set('Referrer-Policy','strict-origin-when-cross-origin')
  headers.set('Permissions-Policy','camera=(),microphone=(),geolocation=()')

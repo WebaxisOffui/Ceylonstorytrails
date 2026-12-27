@@ -117,15 +117,16 @@ test('WebAxis signature and contact channels',()=>{
 })
 
 test('Owner pages never grant API access or expose the key',async()=>{
- const config={...env,STAGE:'production',OWNER_SLUG:'example-owner'}
- for(const path of ['/admin','/owner/example-owner']){
+ const config={...env,STAGE:'production'}
+ for(const path of ['/admin','/owner']){
    const page=await worker.fetch(new Request('https://ceylonstorytrails.com'+path),config)
    assert.equal(page.status,200)
    assert.match(page.headers.get('Cache-Control'),/no-store/)
    assert.match(page.headers.get('X-Robots-Tag'),/noindex/)
    assert.equal(page.headers.get('Referrer-Policy'),'no-referrer')
    const source=await page.text()
-   assert.match(source,/Owner sign in/)
+   assert.match(source,/Owner dashboard/)
+   assert.doesNotMatch(source,/type=.password/)
    assert.ok(!source.includes(config.ADMIN_TOKEN))
  }
  assert.equal((await fetchPage('/owner/invalid')).status,404)
@@ -153,4 +154,16 @@ test('Verified owner gets one test and reference-only alerts, including queued e
  assert.equal(sent.length,3)
  assert.ok(sent[2].text.includes(next.ref))
  assert.doesNotMatch(JSON.stringify(sent),/guest@example|Private Name|Yala/)
+})
+
+test('Production requires the private link for both reading and updating enquiries',async()=>{
+ const token=crypto.randomUUID().replaceAll('-','').repeat(2)
+ const hash=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('Bearer '+token))).toString('hex')
+ const cfg={...env,DB:memory(),STAGE:'production',OWNER_LINK_HASH:hash}
+ const check=(value,config=cfg)=>worker.fetch(new Request('https://ceylonstorytrails.com/api/admin',{headers:{Authorization:'Bearer '+value}}),config)
+ assert.equal((await check(token)).status,200)
+ assert.equal((await check(env.ADMIN_TOKEN)).status,401)
+ assert.equal((await check(token,{...cfg,OWNER_LINK_HASH:null})).status,401)
+ assert.equal((await check(token,{...cfg,OWNER_LINK_HASH:'0'.repeat(64)})).status,401)
+ assert.equal((await worker.fetch(new Request('https://ceylonstorytrails.com/api/content',{method:'POST',headers:{Origin:'https://ceylonstorytrails.com'},body:'{}'}),cfg)).status,401)
 })
