@@ -61,3 +61,9 @@ The destination picker is available at /plan-your-trip?step=places. The six-stop
 The editorial reference sites for this collection include [Sri Lanka Tourism](https://www.srilanka.travel/), [Northern Province Tourism](https://tourismnorth.lk/), [Wayamba Tourism](https://www.wayambatourism.lk/), [Sabaragamuwa Tourism](https://tourism.sg.gov.lk/) and [The Pekoe Trail](https://portal.thepekoetrail.org/).
 
 The directory and stay cards use WebP copies in R2 named pick-<key>.webp. src/planner-media.js lists their Pexels source IDs and the public credits link to each original. The accommodation photographs illustrate broad styles. They do not indicate a relationship with a property, pricing or room availability. Use scripts/get-media.mjs to restore these files locally. After a rebuild, sync the new shared chunk before updating the planner entry point.
+
+## Owner access and enquiry alerts
+
+Keep ADMIN_TOKEN, OWNER_SLUG and ALERT_TO in the production Worker settings. The optional unlisted /owner/<slug> URL opens the same login as /admin. The URL is not a credential. Share the key separately. Never include it in a link or an email. Upload the current admin.js together with its matching JavaScript chunks when deploying via R2.
+
+Apply migration 0002 before enabling the production OWNER_MAIL binding. The database queues references for new submissions. The scheduled handler checks every 15 minutes and sends a single test to the verified destination before releasing queued alerts. New submissions then attempt delivery immediately. A sent status records provider acceptance only. If a row remains in sending or failed, check delivery logs before manually resetting it to pending to avoid duplicates. Inbound forwarding and the public mail link have separate setup and verification steps.

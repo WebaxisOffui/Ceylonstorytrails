@@ -115,3 +115,42 @@ test('WebAxis signature and contact channels',()=>{
  assert.equal(contact.match(/<svg /g).length,4)
  assert.equal(contact.match(/rel="noopener noreferrer"/g).length,4)
 })
+
+test('Owner pages never grant API access or expose the key',async()=>{
+ const config={...env,STAGE:'production',OWNER_SLUG:'example-owner'}
+ for(const path of ['/admin','/owner/example-owner']){
+   const page=await worker.fetch(new Request('https://ceylonstorytrails.com'+path),config)
+   assert.equal(page.status,200)
+   assert.match(page.headers.get('Cache-Control'),/no-store/)
+   assert.match(page.headers.get('X-Robots-Tag'),/noindex/)
+   assert.equal(page.headers.get('Referrer-Policy'),'no-referrer')
+   const source=await page.text()
+   assert.match(source,/Owner sign in/)
+   assert.ok(!source.includes(config.ADMIN_TOKEN))
+ }
+ assert.equal((await fetchPage('/owner/invalid')).status,404)
+ assert.equal((await fetchPage('/api/admin')).status,401)
+})
+
+test('Verified owner gets one test and reference-only alerts, including queued enquiries',async()=>{
+ const db=memory(),sent=[]
+ let verified=false
+ const cfg={DB:db,STAGE:'production',ALERT_TO:'owner@example.org',OWNER_MAIL:{send:async msg=>{
+   if(!verified)throw Object.assign(new Error('Not verified'),{code:'E_RECIPIENT_PLAN_RESTRICTED'})
+   sent.push(msg)
+ }}}
+ const body=JSON.stringify({data:{name:'Private Name',country:'Sri Lanka',email:'guest@example.org',phone:'+94000000000',adults:1,children:0,interests:[],destinations:['Yala'],tour:'',stay:'',currency:'USD',budget:'',requests:'',flexible:true}})
+ const send=()=>worker.fetch(new Request('https://ceylonstorytrails.com/api/enquiry',{method:'POST',headers:{Origin:'https://ceylonstorytrails.com','Content-Type':'application/json','Content-Length':String(body.length)},body}),cfg)
+ const first=await (await send()).json()
+ await worker.scheduled({},cfg)
+ assert.equal(sent.length,0)
+ verified=true
+ await worker.scheduled({},cfg)
+ await worker.scheduled({},cfg)
+ assert.equal(sent.length,2)
+ assert.ok(sent[1].text.includes(first.ref))
+ const next=await (await send()).json()
+ assert.equal(sent.length,3)
+ assert.ok(sent[2].text.includes(next.ref))
+ assert.doesNotMatch(JSON.stringify(sent),/guest@example|Private Name|Yala/)
+})

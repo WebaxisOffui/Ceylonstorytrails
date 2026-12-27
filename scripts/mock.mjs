@@ -4,6 +4,7 @@ import worker from '../src/worker.js'
 export function memory(){
  const db=new DatabaseSync(':memory:')
  db.exec(readFileSync('migrations/0001_initial.sql','utf8'))
+ db.exec(readFileSync('migrations/0002_owner_alerts.sql','utf8'))
  return {prepare(sql){
    let args=[]
    const statement=db.prepare(sql)

@@ -1,3 +1,4 @@
+import {notifyOwner,flushAlerts} from './alerts.js'
 import {discoveries} from './discovery.js'
 import {render,pages,origin,aliases,escape} from './site.js'
 import {defaults} from './content.js'
@@ -53,6 +54,7 @@ async function api(req,env,path,url){
    }
    const ref='CST-'+crypto.randomUUID().slice(0,8).toUpperCase()
    await db.prepare('INSERT INTO enquiries(ref,data) VALUES(?,?)').bind(ref,JSON.stringify(data)).run()
+   try{await notifyOwner(env,ref)}catch{console.warn('Owner notification pending')}
    if(env.NOTIFY_URL){try{await fetch(env.NOTIFY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref})})}catch{}}
    return json({ref},201)
  }
@@ -95,7 +97,13 @@ async function handle(req,env,stage){
  }
  if(p.startsWith('/api/'))return api(req,env,p,url)
  if(!['GET','HEAD'].includes(req.method))return fail('Method not allowed',405)
- if(p==='/admin')return html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owner · Ceylon Story Trails</title><link rel="stylesheet" href="/style.css"><main id="admin" class="console"></main><script type="module" src="/admin.js"></script></html>')
+ if(p==='/admin'||(env.OWNER_SLUG&&p==='/owner/'+env.OWNER_SLUG)){
+   const page=html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Owner · Ceylon Story Trails</title><link rel="stylesheet" href="/style.css"><main id="admin" class="console"><h2>Owner sign in</h2><p>Loading the secure sign-in form…</p><p>If the form does not appear, enable JavaScript and <a href="" style="text-decoration:underline">reload this page</a>.</p></main><script type="module" src="/admin.js?v=owner2"></script></html>')
+   page.headers.set('Cache-Control','private, no-store')
+   page.headers.set('X-Robots-Tag','noindex, nofollow')
+   page.headers.set('Referrer-Policy','no-referrer')
+   return page
+ }
  if(p==='/robots.txt')return new Response(stage?'User-agent: *\nDisallow: /':'User-agent: *\nDisallow: /admin\nDisallow: /api/\nSitemap: '+origin+'/sitemap.xml')
  if(p==='/media/guests.webp')return new Response('Photo removed',{status:410})
  const ext=p.split('.').pop()
@@ -117,14 +125,14 @@ async function handle(req,env,stage){
  if(p==='/sitemap.xml')return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'+paths.map(path=>{const img=[...c.stops,...discoveries,...c.tours,...c.guides].find(s=>path.endsWith('/'+s.id))?.image||(path==='/'?'sigiriya-dawn':null);return '<url><loc>'+origin+path+'</loc>'+(img?'<image:image><image:loc>'+origin+'/media/'+img+'.webp</image:loc></image:image>':'')+'</url>'}).join('')+'</urlset>',{headers:{'Content-Type':'application/xml'}})
  return html(render(p,c,stage,env.TURNSTILE_SITE||'',env.PUBLIC_EMAIL_READY==='true'),paths.includes(p)?200:404)
 }
-export default {async fetch(req,env){
+export default {async scheduled(event,env){await flushAlerts(env)},async fetch(req,env){
  const stage=env.STAGE!=='production'||new URL(req.url).origin!==origin
  let r
  try{r=await handle(req,env,stage)}catch(e){r=e instanceof SyntaxError?fail('Invalid input'):fail('Service unavailable. Please try again.',503)}
  const headers=new Headers(r.headers)
  headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'")
  headers.set('X-Content-Type-Options','nosniff')
- headers.set('Referrer-Policy','strict-origin-when-cross-origin')
+ if(!headers.has('Referrer-Policy'))headers.set('Referrer-Policy','strict-origin-when-cross-origin')
  headers.set('Permissions-Policy','camera=(),microphone=(),geolocation=()')
  if(stage||new URL(req.url).pathname.startsWith('/admin'))headers.set('X-Robots-Tag','noindex, nofollow')
  return new Response(req.method==='HEAD'?null:r.body,{headers,status:r.status})

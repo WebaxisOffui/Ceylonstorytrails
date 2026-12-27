@@ -22,7 +22,7 @@ function Admin(){
    const data=await request(token);load(data);edit(JSON.stringify(data.model[tab],null,2))
  }
  const report=<p role="status">{busy?'Working…':note}</p>
- if(!state)return <form onSubmit={e=>{e.preventDefault();run(refresh)}}><h2>Owner sign in</h2><label>Owner access key<input required autoComplete="current-password" type="password" value={token} onChange={e=>key(e.target.value)}/></label><button className="btn">Sign in</button>{report}</form>
+ if(!state)return <form onSubmit={e=>{e.preventDefault();run(refresh)}}><p className="label">Ceylon Story Trails</p><h2>Owner sign in</h2><label>Owner access key<input required autoComplete="current-password" type="password" value={token} onChange={e=>key(e.target.value)}/></label><button disabled={busy} className="btn">Sign in</button>{report}</form>
  const rows=state.entries.filter(r=>(r.ref+r.status+r.data).toLowerCase().includes(search.toLowerCase()))
  function select(k){if(editing!==JSON.stringify(state.model[tab],null,2)&&!confirm('Discard your unsaved changes?'))return;show(k);edit(JSON.stringify(state.model[k],null,2))}
  const save=action=>run(async()=>{
@@ -48,6 +48,8 @@ function Admin(){
    list.splice(to,0,...list.splice(from,1));edit(JSON.stringify(list,null,2))
  }
  return <><button onClick={()=>location.reload()} className="secondary">Sign out</button><h2>Trip enquiries</h2>
+ <p role="status">{state.entries.length===0?"No enquiries yet. New requests from the trip planner will appear here.":rows.length===0?"No matching enquiries.":rows.length+" matching enquiries"}</p>
+ <button className="secondary" disabled={busy} onClick={()=>run(async()=>{const data=await request(token);load(prev=>({...prev,entries:data.entries}))})}>Refresh inbox</button>
  <input type="search" placeholder="Filter by name, reference or status" aria-label="Search enquiries" onChange={e=>query(e.target.value)}/>
  <button className="secondary" onClick={()=>csv(rows)}>Export {rows.length} as CSV</button>
  {rows.map(r=><article key={r.ref}><strong>{r.ref} · {r.created} UTC</strong><pre>{Object.entries(JSON.parse(r.data)).map(([key,val])=>key+' · '+val).join('\n')}</pre><label>Status<select value={r.status} onChange={e=>{let status=e.target.value;run(async()=>{await request(token,'status',{status,ref:r.ref});load({...state,entries:state.entries.map(t=>r===t?{...r,status}:t)})})}}>{['New','Contacted','Closed'].map(s=><option key={s}>{s}</option>)}</select></label></article>)}
